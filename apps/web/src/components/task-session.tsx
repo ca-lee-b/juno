@@ -56,16 +56,18 @@ export function TaskSession({
   const open = isTaskActive(task.status) && !settling;
   return (
     <section className="mb-6 space-y-3" aria-label="Session">
-      {session.messages.map((m) => (
-        <article key={m.id} className="min-w-0">
-          <strong className="text-sm">{m.role === "user" ? "You" : "Codex"}</strong>
-          {m.role === "assistant" ? (
-            <MarkdownSummary>{m.body}</MarkdownSummary>
-          ) : (
-            <p className="whitespace-pre-wrap break-words">{m.body}</p>
-          )}
-        </article>
-      ))}
+      <div role="log" aria-label="Conversation" className="space-y-3">
+        {session.messages.map((m) => (
+          <article key={m.id} className="min-w-0">
+            <strong className="text-sm">{m.role === "user" ? "You" : "Codex"}</strong>
+            {m.role === "assistant" ? (
+              <MarkdownSummary>{m.body}</MarkdownSummary>
+            ) : (
+              <p className="whitespace-pre-wrap break-words">{m.body}</p>
+            )}
+          </article>
+        ))}
+      </div>
       {task.liveLost && task.status === "running" && <p role="status">Reconnecting to Codex…</p>}
       {task.status === "queued" && <p role="status">Waiting for a worker…</p>}
       {open && task.status === "running" && !task.waitingForMessage && !task.liveLost && (
@@ -74,8 +76,8 @@ export function TaskSession({
       {task.status === "failed" && (
         <p role="alert">
           {task.errorCode === "CLEANUP_FAILED"
-            ? "Sandbox release failed. The provider lease will expire."
-            : `Codex stopped (${task.errorCode}).`}{" "}
+            ? "Sandbox release failed. Check the sandbox in your provider dashboard or wait for its lease to expire."
+            : `Codex stopped before finishing. To continue, open New Task and select this issue again.${task.errorCode ? " Error: " + task.errorCode : ""}`}{" "}
         </p>
       )}
       {settling && task.status !== "failed" && (
@@ -124,7 +126,7 @@ export function TaskSession({
                 aria-keyshortcuts="Meta+Enter Control+Enter"
                 disabled={!body.trim() || send.isPending}
               >
-                {send.isPending ? <LoaderCircle className="animate-spin" /> : <ArrowUp />}
+                {send.isPending ? <LoaderCircle className="motion-safe:animate-spin" /> : <ArrowUp />}
               </InputGroupButton>
             </InputGroupAddon>
           </InputGroup>
@@ -135,8 +137,15 @@ export function TaskSession({
         <Button
           variant="link"
           size="sm"
-          disabled={settle.isPending}
-          onClick={() => settle.mutate()}
+          disabled={settle.isPending || send.isPending}
+          onClick={() => {
+            const warning = [
+              "Settle this session and release its sandbox?",
+              task.status === "running" && !task.waitingForMessage && "This stops the current run.",
+              body.trim() && "Your unsent message will be discarded.",
+            ].filter(Boolean).join(" ");
+            if (window.confirm(warning)) settle.mutate();
+          }}
         >
           Settle
         </Button>

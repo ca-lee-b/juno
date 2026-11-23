@@ -250,7 +250,10 @@ export function Workspace({ id: initialId = "" }: { id?: string }) {
             {!connection.data?.connected ? (
               <Button onClick={() => setConnectionOpen(true)}>Connect API</Button>
             ) : session.error && !session.data ? (
-              <p role="alert">{session.error.message}</p>
+              <div role="alert">
+                <p>Could not load the conversation. {session.error.message}</p>
+                <Button variant="link" onClick={() => void session.refetch()}>Try again</Button>
+              </div>
             ) : session.data && task.data ? (
               <>
                 <a
@@ -280,7 +283,10 @@ export function Workspace({ id: initialId = "" }: { id?: string }) {
                 )}
               </>
             ) : task.error ? (
-              <p role="alert">{task.error.message}</p>
+              <div role="alert">
+                <p>Could not load the conversation. {task.error.message}</p>
+                <Button variant="link" onClick={() => void task.refetch()}>Try again</Button>
+              </div>
             ) : (
               <p role="status">Loading conversation…</p>
             )}
