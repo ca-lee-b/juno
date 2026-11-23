@@ -120,7 +120,7 @@ export function TaskList({
                 <TabsTrigger key={index} value={String(index)}>
                   {labels[index]}
                   <span className="ml-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground tabular-nums">
-                    {status ? (counts[status] ?? 0) : total}
+                    {connected && list.data ? (status ? (counts[status] ?? 0) : total) : "—"}
                   </span>
                 </TabsTrigger>
               ))}

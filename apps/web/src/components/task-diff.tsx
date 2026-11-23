@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/shadcn/button";
 import {
   Accordion,
   AccordionItem,
   AccordionTrigger,
   AccordionContent,
-} from "@/components/ui/accordion";
+} from "@/components/shadcn/accordion";
 import { parsePatch } from "@/lib/patch";
 import type { Task } from "@/lib/tasks";
 
@@ -25,8 +25,8 @@ export function TaskDiff({ task }: { task: Task }) {
             <Button
               key={index}
               variant="ghost"
-              className="justify-start font-mono w-full min-w-0"
-              active={open.includes(String(index))}
+              className="justify-start font-mono w-full min-w-0 aria-pressed:bg-muted"
+              aria-pressed={open.includes(String(index))}
               onClick={() => {
                 setOpen((current) =>
                   current.includes(String(index)) ? current : [...current, String(index)],
@@ -50,7 +50,7 @@ export function TaskDiff({ task }: { task: Task }) {
       <div className="min-w-0">
         {files.length ? (
           <Accordion
-            type="multiple"
+            multiple
             value={open}
             onValueChange={(value: string[]) => setOpen(value)}
             className="w-full space-y-4"
@@ -88,6 +88,8 @@ export function TaskDiff({ task }: { task: Task }) {
                           <span aria-hidden className="w-5 shrink-0 select-none">
                             {line.kind === "addition" ? "+" : line.kind === "deletion" ? "−" : " "}
                           </span>
+                          {line.kind === "addition" && <span className="sr-only">Added: </span>}
+                          {line.kind === "deletion" && <span className="sr-only">Removed: </span>}
                           <span className="pr-4">{line.text || " "}</span>
                         </div>
                       ))}
